@@ -12,6 +12,7 @@ import AddCategory from './components/AddCategory'
 import EditCategory from './components/EditCategory'
 import AddProduct from "./components/AddProduct"
 import EditProduct from "./components/EditProduct"
+import Profile from "./components/Profile"
 
 
 const router = createBrowserRouter([
@@ -39,7 +40,8 @@ const router = createBrowserRouter([
       { path: "add-product", element: <AddProduct /> },
       { path: "add-category", element: <AddCategory /> },
       { path: "edit-category/:id", element: <EditCategory/> },
-      { path: "edit-product/:id", element: <EditProduct/> }
+      { path: "edit-product/:id", element: <EditProduct/> },
+      { path: "profile", element: <Profile/> }
     ]
   },
 
