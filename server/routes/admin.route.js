@@ -1,6 +1,6 @@
 import express from "express"
 import verifyToken from "../middleware/verify.middleware.js";
-import { AddCategory, addProduct, deleteCategory, getAllCategory, getAllProducts, getCategoryDetails, profile, updateCategory, uploadImage } from "../controllers/admin.controlles.js";
+import { AddCategory, addProduct, deleteCategory, getAllCategory, getAllProducts, getCategoryDetails, profile, updateCategory, uploadImage, getProductDetails, updateProduct, deleteProduct } from "../controllers/admin.controlles.js";
 import upload from "../middleware/upload.middleware.js";
 import uploadToCloudinary from "../middleware/cloudinary.middleware.js";
 
@@ -15,8 +15,11 @@ router.post("/image-upload", upload.single("image"), uploadToCloudinary, uploadI
 router.get("/get-category-details/:id", verifyToken, getCategoryDetails)
 router.post("/edit-category/:id", verifyToken, upload.single("category_image"), uploadToCloudinary, updateCategory)
 router.delete("/delete-category/:id", verifyToken, deleteCategory)
-router.post("/add-product", verifyToken, upload.single("product_image"), uploadToCloudinary ,addProduct)
-router.get("/get-all-products", verifyToken,getAllProducts)
+router.post("/add-product", verifyToken, upload.single("product_image"), uploadToCloudinary, addProduct)
+router.get("/get-all-products", verifyToken, getAllProducts)
+router.get("/get-product-details/:id", verifyToken, getProductDetails)
+router.post("/edit-product/:id", verifyToken, upload.single("product_image"), uploadToCloudinary, updateProduct)
+router.delete("/delete-product/:id", verifyToken, deleteProduct)
 
 
 export default router;

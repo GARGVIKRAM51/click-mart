@@ -8,9 +8,10 @@ import Categories from "./pages/Categories"
 import Products from "./pages/Products"
 import Agency from "./pages/Agency"
 import Customer from "./pages/Customer"
-import AddProducts from './components/AddProducts'
 import AddCategory from './components/AddCategory'
 import EditCategory from './components/EditCategory'
+import AddProduct from "./components/AddProduct"
+import EditProduct from "./components/EditProduct"
 
 
 const router = createBrowserRouter([
@@ -35,9 +36,10 @@ const router = createBrowserRouter([
       { path: "products", element: <Products /> },
       { path: "agency-list", element: <Agency /> },
       { path: "customer-list", element: <Customer /> },
-      { path: "add-product", element: <AddProducts /> },
+      { path: "add-product", element: <AddProduct /> },
       { path: "add-category", element: <AddCategory /> },
-      { path: "edit-category/:id", element: <EditCategory/> }
+      { path: "edit-category/:id", element: <EditCategory/> },
+      { path: "edit-product/:id", element: <EditProduct/> }
     ]
   },
 

@@ -153,13 +153,78 @@ export const addProduct = async (req, res) => {
 }
 export const getAllProducts = async (req, res) => {
     try {
-        const products = await Product.find().populate("CID","CName").sort({createdAt:-1})
+        const products = await Product.find().populate("CID", "CName").sort({ createdAt: -1 })
         res.status(200).json({
             total: products.length,
             data: products
         })
     } catch (error) {
         console.log("getAllProducts error:", error.message);
+        res.status(500).json({ message: error.message })
+    }
+}
+export const getProductDetails = async (req, res) => {
+    try {
+        const productId = req.params.id;
+        const product = await Product.findById(productId).populate("CID", "CName")
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            })
+        }
+        return res.status(200).json({
+            message: "Get Product Details",
+            data: product
+        })
+    } catch (error) {
+        console.log("getProductDetails error:", error.message);
+        res.status(500).json({ message: error.message })
+    }
+}
+export const updateProduct = async (req, res) => {
+    try {
+        const productId = req.params.id;
+        const { PName, PDesc, price, Qty, MRP } = req.body;
+        const product = await Product.findById(productId)
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            })
+        }
+        product.PName = PName || product.PName
+        product.PDesc = PDesc || product.PDesc
+        product.price = price || product.price
+        product.Qty = Qty || product.Qty
+        product.MRP = MRP || product.MRP
+        if (req.imageUrl) {
+            product.image_url = req.imageUrl
+        }
+        await product.save()
+
+        return res.status(200).json({
+            message: "Get Product Details",
+            data: product
+        })
+    } catch (error) {
+        console.log("updateProduct error:", error.message);
+        res.status(500).json({ message: error.message })
+    }
+}
+export const deleteProduct = async (req, res) => {
+    try {
+        const productId = req.params.id;
+        const product = await Product.findById(productId).select("id")
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            })
+        }
+        await Product.findByIdAndDelete(productId)
+        return res.status(200).json({
+            message: "Product deleted successfully"
+        })
+    } catch (error) {
+        console.log("deleteProduct error:", error.message);
         res.status(500).json({ message: error.message })
     }
 }
