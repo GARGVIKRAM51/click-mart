@@ -1,4 +1,3 @@
-import React from 'react'
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -11,6 +10,7 @@ import Agency from "./pages/Agency"
 import Customer from "./pages/Customer"
 import AddProducts from './components/AddProducts'
 import AddCategory from './components/AddCategory'
+import EditCategory from './components/EditCategory'
 
 
 const router = createBrowserRouter([
@@ -36,7 +36,8 @@ const router = createBrowserRouter([
       { path: "agency-list", element: <Agency /> },
       { path: "customer-list", element: <Customer /> },
       { path: "add-product", element: <AddProducts /> },
-      { path: "add-category", element: <AddCategory /> }
+      { path: "add-category", element: <AddCategory /> },
+      { path: "edit-category/:id", element: <EditCategory/> }
     ]
   },
 

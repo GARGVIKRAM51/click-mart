@@ -14,7 +14,7 @@ router.get("/get-profile", verifyToken, profile)
 router.post("/image-upload", upload.single("image"), uploadToCloudinary, uploadImage)
 router.get("/get-category-details/:id", verifyToken, getCategoryDetails)
 router.post("/edit-category/:id", verifyToken, upload.single("category_image"), uploadToCloudinary, updateCategory)
-router.post("/delete-category/:id", verifyToken, deleteCategory)
+router.delete("/delete-category/:id", verifyToken, deleteCategory)
 router.post("/add-product", verifyToken, upload.single("product_image"), uploadToCloudinary ,addProduct)
 router.get("/get-all-products", verifyToken,getAllProducts)
 
