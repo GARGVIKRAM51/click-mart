@@ -13,6 +13,7 @@ app.use(express.json())
 app.use(cors())
 app.get("/", (req, res) => {
     res.send("server is running")
+    console.log("server ok");
 })
 
 app.use("/auth", authRoute);
