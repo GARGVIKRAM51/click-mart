@@ -3,6 +3,7 @@ import WelcomPanel from '../components/WelcomPanel'
 import axios from 'axios'
 import { toast } from "react-hot-toast"
 import { Link, useNavigate } from 'react-router-dom'
+import { SERVER_URL } from '../../config/config'
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -15,7 +16,7 @@ const Login = () => {
   }
   const handleLogin = async () => {
     try {
-      const response = await axios.post("http://localhost:6767/auth/login", formData);
+      const response = await axios.post(`${SERVER_URL}/auth/login`, formData);
       console.log(response);
       localStorage.setItem("token", response.data.data.token)
       setFormData({ email: "", password: "" })
@@ -26,7 +27,6 @@ const Login = () => {
       toast.error(error.response.data.message)
     }
   }
-
 
   return (
     <div className="flex justify-between bg-amber-100">

@@ -2,6 +2,7 @@ import axios from 'axios'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { SERVER_URL } from '../../config/config'
 
 const CategoryCard = () => {
     const token = localStorage.getItem("token")
@@ -10,7 +11,7 @@ const CategoryCard = () => {
 
     const fetchCategory = async () => {
         try {
-            const res = await axios.get("http://localhost:6767/admin/get-all-category", {
+            const res = await axios.get(`${SERVER_URL}/admin/get-all-category`, {
                 headers: {
                     Authorization: `Bearer ${token} `
                 }
@@ -27,7 +28,7 @@ const CategoryCard = () => {
         if (!confirmDelete) return;
 
         try {
-            await axios.delete(`http://localhost:6767/admin/delete-category/${categoryId}`, {
+            await axios.delete(`${SERVER_URL}/admin/delete-category/${categoryId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

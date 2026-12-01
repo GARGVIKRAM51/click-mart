@@ -2,6 +2,7 @@ import axios from "axios"
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { toast } from "react-hot-toast"
+import { SERVER_URL } from '../../config/config'
 
 const EditCategory = () => {
     const { id: categoryId } = useParams()
@@ -17,7 +18,7 @@ const EditCategory = () => {
 
     const fetchCategory = async () => {
         try {
-            const res = await axios.get(`http://localhost:6767/admin/get-category-details/${categoryId}`, {
+            const res = await axios.get(`${SERVER_URL}/admin/get-category-details/${categoryId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -57,7 +58,7 @@ const EditCategory = () => {
             if (imageFile) {
                 data.append("category_image", imageFile)
             }
-            const res = await axios.post(`http://localhost:6767/admin/edit-category/${categoryId}`, data, {
+            const res = await axios.post(`${SERVER_URL}/admin/edit-category/${categoryId}`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

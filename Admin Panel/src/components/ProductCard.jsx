@@ -2,6 +2,7 @@ import axios from 'axios'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { SERVER_URL } from '../../config/config'
 
 const ProductCard = () => {
     const token = localStorage.getItem("token")
@@ -10,7 +11,7 @@ const ProductCard = () => {
 
     const fetchProduct = async () => {
         try {
-            const res = await axios.get("http://localhost:6767/admin/get-all-products", {
+            const res = await axios.get(`${SERVER_URL}/admin/get-all-products`, {
                 headers: {
                     Authorization: `Bearer ${token} `
                 }
@@ -30,7 +31,7 @@ const ProductCard = () => {
         if (!confirmDelete) return;
 
         try {
-            const res = await axios.delete(`http://localhost:6767/admin/delete-product/${id}`, {
+            const res = await axios.delete(`${SERVER_URL}/admin/delete-product/${id}`, {
                 headers: {
                     Authorization: `Bearer ${token} `
                 }

@@ -2,6 +2,7 @@ import axios from "axios"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-hot-toast"
+import { SERVER_URL } from '../../config/config'
 
 const AddCategory = () => {
     const [formData, setFormData] = useState({
@@ -33,7 +34,7 @@ const AddCategory = () => {
             data.append("CName", formData.CName)
             data.append("CDesc", formData.CDesc)
             data.append("category_image", imageUrl)
-            const res = await axios.post("http://localhost:6767/admin/add-category", data, {
+            const res = await axios.post(`${SERVER_URL}/admin/add-category`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

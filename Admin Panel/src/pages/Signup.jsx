@@ -3,6 +3,7 @@ import WelcomPanel from "../components/WelcomPanel";
 import axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-hot-toast"
+import { SERVER_URL } from '../../config/config'
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -22,7 +23,7 @@ const Signup = () => {
   const handleSignup = async () => {
     // e.preventdefault()
     try {
-      const res = await axios.post("http://localhost:6767/auth/signup", formData)
+      const res = await axios.post(`${SERVER_URL}/auth/signup`, formData)
       console.log(res);
       setFormData({
         full_name: "",

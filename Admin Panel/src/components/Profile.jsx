@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
+import { SERVER_URL } from '../../config/config'
 
 const Profile = () => {
     const token = localStorage.getItem("token")
@@ -7,7 +8,7 @@ const Profile = () => {
 
     const fetchProfile = async () => {
         try {
-            const res = await axios.get("http://localhost:6767/admin/get-profile", {
+            const res = await axios.get(`${SERVER_URL}/admin/get-profile`, {
                 headers: {
                     Authorization: `Bearer ${token} `
                 }

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { SERVER_URL } from '../../config/config'
 
 const EditProduct = () => {
   const [formData, setFormData] = useState({
@@ -23,7 +24,7 @@ const EditProduct = () => {
   const fetchGetProductDetails = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:6767/admin/get-product-details/${id}`,
+        `${SERVER_URL}/admin/get-product-details/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -48,7 +49,7 @@ const EditProduct = () => {
   const fetchCategory = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:6767/admin/get-all-category",
+        `${SERVER_URL}/admin/get-all-category`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -88,7 +89,7 @@ const EditProduct = () => {
       data.append("MRP", formData.MRP);
       data.append("product_image", imageUrl);
       const res = await axios.post(
-        `http://localhost:6767/admin/edit-product/${id}`,
+        `${SERVER_URL}/admin/edit-product/${id}`,
         data,
         {
           headers: {

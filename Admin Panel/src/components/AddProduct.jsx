@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast"
+import { SERVER_URL } from '../../config/config'
 
 const AddProduct = () => {
     const [formData, setFormData] = useState({
@@ -31,7 +32,7 @@ const AddProduct = () => {
     }
     const fetchCategory = async () => {
         try {
-            const res = await axios.get("http://localhost:6767/admin/get-all-category", {
+            const res = await axios.get(`${SERVER_URL}/admin/get-all-category`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -57,7 +58,7 @@ const AddProduct = () => {
             data.append("price", formData.price)
             data.append("MRP", formData.MRP)
             data.append("product_image", imageUrl)
-            const res = await axios.post("http://localhost:6767/admin/add-product", data, {
+            const res = await axios.post(`${SERVER_URL}/admin/add-product`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
