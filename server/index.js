@@ -11,6 +11,9 @@ const port = process.env.PORT
 app.use(express.json())
 
 app.use(cors())
+app.get("/", (req, res) => {
+    res.send("server is running")
+})
 
 app.use("/auth", authRoute);
 app.use("/admin", adminRoute)
