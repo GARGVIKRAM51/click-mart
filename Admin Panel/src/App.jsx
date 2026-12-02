@@ -12,7 +12,7 @@ import AddCategory from './components/AddCategory'
 import EditCategory from './components/EditCategory'
 import AddProduct from "./components/AddProduct"
 import EditProduct from "./components/EditProduct"
-import Profile from "./components/Profile"
+import Profile from "./pages/Profile"
 
 
 const router = createBrowserRouter([

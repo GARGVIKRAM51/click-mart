@@ -86,8 +86,8 @@ const Signup = () => {
                 <select
                   onChange={handleChange}
                   name="userType"
-                  value={formData.userType}
-                  className="outline-none border-1 border-gray-400 rounded-2xl py-2 px-4 w-full focus:ring-2 focus:ring-amber-500">
+                  value={formData.userType = "Customer"}
+                  className="hidden outline-none border-1 border-gray-400 rounded-2xl py-2 px-4 w-full focus:ring-2 focus:ring-amber-500">
                   <option value="">Select UserType</option>
                   <option value="Admin">Admin</option>
                   <option value="Agency">Agency</option>

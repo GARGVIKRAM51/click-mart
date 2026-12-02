@@ -1,12 +1,33 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import Signup from './pages/Signup'
+import Login from './pages/Login'
+import DashboardLayout from './layouts/DashboardLayout'
+import Dashboard from './pages/Dashboard'
+import Products from './pages/Products'
+import Profile from './pages/Profile'
 import { Toaster } from "react-hot-toast"
-import { RouterProvider } from "react-router-dom"
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Signup />
+  },
+  {
+    path: "/signup",
+    element: <Signup />
+  },
+  {
+    path: "/login",
+    element: <Login />
+  },
+  {
+    path: "/",
+    element: <DashboardLayout />,
+    children: [
+      { path: "dashboard", element: <Dashboard /> },
+      { path: "products", element: <Products /> },
+      { path: "profile", element: <Profile/> }
+    ]
   },
   {
     path: "*",
