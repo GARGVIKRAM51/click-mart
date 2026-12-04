@@ -4,6 +4,7 @@ import dbConnect from "./config/db.js"
 dotenv.config()
 import authRoute from "./routes/auth.route.js"
 import adminRoute from "./routes/admin.route.js"
+import customerRoute from "./routes/customer.route.js"
 import cors from "cors"
 
 const app = express()
@@ -17,7 +18,8 @@ app.get("/", (req, res) => {
 })
 
 app.use("/auth", authRoute);
-app.use("/admin", adminRoute)
+app.use("/admin", adminRoute);
+app.use("/customer", customerRoute);
 dbConnect()
 
 app.listen(port, () => {

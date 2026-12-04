@@ -7,14 +7,14 @@ const verifyToken = async (req, res, next) => {
         if(!authHeader){
             return res.status(401).json({message:"Unauthorized"})
         }
-        // console.log(authHeader);
+        console.log(authHeader);
         const token = authHeader.split(" ")[1]
-        // console.log(token);
+        console.log(token);
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
-        // console.log(decoded);
+        console.log(decoded);
 
         const user = await User.findOne({ email: decoded.email }).select("-password")
-        // console.log(user);
+        console.log(user);
         if(!user){
             return res.status(401).json({message:"user not found"})
         }

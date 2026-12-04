@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, CircleUserRound } from "lucide-react";
+import { Search, CircleUserRound, ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
@@ -19,6 +19,8 @@ const Topbar = () => {
             />
           </div>
         </div>
+
+      <ShoppingCart size={28} />
         <div>
           <CircleUserRound
             onClick={() =>
@@ -27,6 +29,7 @@ const Topbar = () => {
           />
         </div>
       </div>
+        
       <div
         className="flex flex-col absolute right-4 top-12 bg-white shadow-md rounded-lg p-4 gap-2 w-40 z-50"
         style={{ display: displayBox ? "block" : "none" }}

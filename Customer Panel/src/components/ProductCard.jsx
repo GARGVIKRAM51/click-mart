@@ -12,12 +12,12 @@ const ProductCard = () => {
 
     const fetchProduct = async () => {
         try {
-            const res = await axios.get(`${SERVER_URL}/admin/get-all-products`, {
+            const res = await axios.post(`${SERVER_URL}/customer/products-list`, {}, {
                 headers: {
                     Authorization: `Bearer ${token} `
                 }
             })
-            // console.log(res.data.data);
+            console.log(res);
             setFormData(res.data.data)
         } catch (error) {
             console.log(error.response);
