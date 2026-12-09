@@ -2,10 +2,34 @@ import React from "react";
 import { Search, CircleUserRound, ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState} from "react";
+import axios from "axios";
+import { SERVER_URL } from '../../config/config';
 
 const Topbar = () => {
   const navigate = useNavigate();
-  const [displayBox, setDisplayBox] = React.useState(false);
+  const [displayBox, setDisplayBox] = useState(false);
+  const [cartItems, setCartItems] = useState([]);
+  const token = localStorage.getItem("token");
+  const fetchCart = async () => {
+          try {
+              const res = await axios.get(`${SERVER_URL}/customer/get-cart`, {
+                  headers: {
+                      Authorization: `Bearer ${token} `
+                  }
+              })
+              console.log(res);
+              const cartData = res.data.data;
+              setCartItems(cartData);
+              console.log(cartItems);
+          } catch (error) {
+              console.log(error.response);
+          }
+      }
+      useEffect(() => {
+          fetchCart()
+      }, [token])
+      
   return (
     <div>
       <div className="flex justify-between py-2 items-center gap-8">
@@ -14,20 +38,21 @@ const Topbar = () => {
             <Search className="text-gray-500" />
             <input
               type="text"
-              placeholder="Global Search..."
+              placeholder="Product Search..."
               className="outline-none"
             />
           </div>
         </div>
 
+    <span className="flex gap-2 items-center cursor-pointer relative" onClick={() => navigate("/cart")}>
       <ShoppingCart size={28} />
-        <div>
-          <CircleUserRound
+      <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">{cartItems.length}</span>
+      </span>
+         <CircleUserRound
             onClick={() =>
               displayBox ? setDisplayBox(false) : setDisplayBox(true)
             }
           />
-        </div>
       </div>
         
       <div

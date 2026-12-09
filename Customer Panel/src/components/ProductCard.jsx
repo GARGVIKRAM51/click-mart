@@ -8,7 +8,6 @@ const ProductCard = () => {
     const token = localStorage.getItem("token")
     const [formData, setFormData] = useState([])
     const [quantities, setQuantities] = useState({})
-    // console.log(formData);
 
     const fetchProduct = async () => {
         try {
@@ -26,6 +25,54 @@ const ProductCard = () => {
     useEffect(() => {
         fetchProduct()
     }, [token])
+    
+    const fetchCart = async () => {
+        try {
+            const res = await axios.get(`${SERVER_URL}/customer/get-cart`, {
+                headers: {
+                    Authorization: `Bearer ${token} `
+                }
+            })
+            console.log(res);
+            const cartData = res.data.data;
+            const quantitiesMap = {};
+            cartData.forEach(item => {
+                quantitiesMap[item.product_id] = item.quantity;
+            });
+            setQuantities(quantitiesMap);
+        } catch (error) {
+            console.log(error.response);
+        }
+    }
+    useEffect(() => {
+        fetchCart()
+    }, [token])
+
+    const upseartCart = async (id, quantity) => {
+        console.log(id, quantity)
+        if (quantity < 0) {
+            return;
+        }   
+        try {
+            const data = {"product_id": id, "quantity": quantity}
+
+            const res = await axios.post(`${SERVER_URL}/customer/upsert-to-cart`,data, {
+                headers: {
+                    Authorization : `Bearer ${token}`
+                }
+            })
+            if (quantity === 0) {
+                const updatedQuantities = { ...quantities };
+                delete updatedQuantities[id];
+                setQuantities(updatedQuantities);
+            } else {
+                setQuantities({ ...quantities, [id]: quantity });
+            }
+            console.log(res)
+        } catch (error) {
+            console.log(error.response)
+        }
+    }
 
     return (
         <>
@@ -33,8 +80,7 @@ const ProductCard = () => {
                 {
                     formData.map((item) => {
                         return (
-                            <>
-                                <div >
+                                <div key={item._id}>
                                     <div className="w-70 h-100 bg-white rounded-2xl overflow-hidden border mt-6">
                                         <img
                                             src={item.image_url}
@@ -56,21 +102,17 @@ const ProductCard = () => {
                                         </div>
                                         <div className="flex justify-end gap-3 p-2">
                                             <div>
-                                                <Plus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => setQuantities({...quantities, [item._id]: (quantities[item._id] || 0) + 1})} />
+                                                <Plus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
+                                                    upseartCart(item._id, (quantities[item._id] || 0) + 1)
+                                                }}/>
                                                 <span className='px-2 inline'>{quantities[item._id] || 0}</span>
-                                                <Minus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => setQuantities({...quantities, [item._id]: Math.max(0, (quantities[item._id] || 0) - 1)})}  />
+                                                <Minus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
+                                                    upseartCart(item._id, (quantities[item._id] || 0) - 1)
+                                                }}/>
                                             </div>
-                                            <Link to={`/edit-product/${item._id}`}>
-                                                <button
-                                                    className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200"
-                                                >
-                                                    <ShoppingCart size={18} />
-                                                </button>
-                                            </Link>
                                         </div>
                                     </div>
                                 </div>
-                            </>
                         )
                     })
                 }
