@@ -1,0 +1,246 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { SERVER_URL } from "../../config/config";
+import { useGlobalContext } from '../context/GlobalContext';
+
+const Cart = () => {
+  const token = localStorage.getItem("token");
+  const [products, setProducts] = useState([]);
+  const { cartItems, setCartItems } = useGlobalContext();
+  console.log("cartItems:", cartItems);
+  // const [quantities, setQuantities] = useState({});
+
+  const fetchCart = async () => {
+    try {
+      const res = await axios.get(`${SERVER_URL}/customer/get-cart`, {
+        headers: {
+          Authorization: `Bearer ${token} `,
+        },
+      });
+      console.log(res);
+      const cartData = res.data.data;
+      const quantitiesMap = {};
+      cartData.forEach((item) => {
+        quantitiesMap[item.product_id] = item.quantity;
+      });
+      setCartItems(quantitiesMap);
+
+      // fetch product details for the items in the cart
+      const ids = Object.keys(quantitiesMap);
+      const resProducts = await axios.post(
+        `${SERVER_URL}/customer/products-list`,
+        { ids },
+        {
+          headers: {
+            Authorization: `Bearer ${token} `,
+          },
+        },
+      );
+      const productData = resProducts.data.data;
+      const products = productData.map((product) => ({
+        ...product,
+        quantity: quantitiesMap[product._id] || 0,
+      }));
+      setProducts(products);
+    } catch (error) {
+      console.log(error.response);
+    }
+  };
+  useEffect(() => {
+    fetchCart();
+  }, [token]);
+
+  const upseartCart = async (id, quantity) => {
+    console.log(id, quantity);
+    if (quantity < 0) {
+      return;
+    }
+    try {
+      const data = { product_id: id, quantity: quantity };
+
+      const res = await axios.post(
+        `${SERVER_URL}/customer/upsert-to-cart`,
+        data,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      if (quantity === 0) {
+        const updatedQuantities = { ...cartItems };
+        delete updatedQuantities[id];
+        setCartItems(updatedQuantities);
+      } else {
+        setCartItems({ ...cartItems, [id]: quantity });
+      }
+      console.log(res);
+    } catch (error) {
+      console.log(error.response);
+    }
+  };
+
+  return (
+    <div>
+      <div className="grid grid-cols-2">
+        <div name="cart" className="p-6">
+          {Object.keys(cartItems).length > 0 ? (
+            Object.keys(cartItems).map((id) => {
+              const item = { product_id: id, quantity: cartItems[id] };
+              const product = products.find((p) => p._id === item.product_id);
+              if (!product) {
+                return null;
+              }
+              return (
+                <div
+                  key={item.product_id}
+                  className="flex justify-between items-center gap-2 border-b-2 p-2"
+                >
+                  <div className="flex gap-2 items-center">
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="w-16 h-16 object-cover rounded-lg"
+                    />
+                    <div>
+                      <h1 className="font-medium">{product.name}</h1>
+                      <p className="text-gray-500">Price: ${product.price}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <button
+                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                      onClick={() =>
+                        upseartCart(item.product_id, item.quantity - 1)
+                      }
+                    >
+                      -
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button
+                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                      onClick={() =>
+                        upseartCart(item.product_id, item.quantity + 1)
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <p>Your cart is empty.</p>
+          )}
+          <div className="flex justify-between items-center p-4 w-3xl">
+            <div name="summary" className="flex flex-col gap-2 w-1/3">
+              <h1 className="font-medium">Order Summary</h1>
+              <p>Total Items: {Object.keys(cartItems).length}</p>
+              <p>
+                Total Price: $
+                {products.reduce(
+                  (total, product) =>
+                    total + product.price * (cartItems[product._id] || 0),
+                  0,
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div name="address" className="p-6">
+          <div className="p-2">Address</div>
+          <div className="p-4">
+            <div className="w-20 inline-block">
+            <label
+              className="text-sm font-medium text-gray-700 w-2xl"
+            >
+              Street
+            </label>
+            </div>
+            <div className="w-180 inline">
+            <input
+              type="text"
+              name="street"
+              className="w-150 border-2 rounded-2xl"
+            />
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="w-20 inline-block">
+            <label
+              className="text-sm font-medium text-gray-700 w-2xl"
+            >
+              City
+            </label>
+            </div>
+            <div className="w-180 inline">
+            <input
+              type="text"
+              name="city"
+              className="w-150 border-2 rounded-2xl"
+            />
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="w-20 inline-block">
+            <label
+              className="text-sm font-medium text-gray-700 w-2xl"
+            >
+              State
+            </label>
+            </div>
+            <div className="w-180 inline">
+            <input
+              type="text"
+              name="state"
+              className="w-150 border-2 rounded-2xl"
+            />
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="w-20 inline-block">
+            <label
+              className="text-sm font-medium text-gray-700 w-2xl"
+            >
+              Zip Code
+            </label>
+            </div>
+            <div className="w-180 inline">
+            <input
+              type="text"
+              name="zipCode"
+              className="w-150 border-2 rounded-2xl"
+            />
+            </div>
+          </div>
+
+          <div className="pt-4">
+          <div className="p-2">Payment</div>
+          <div className="p-4">
+            <div className="w-20 inline-block">
+            <label
+              className="text-sm font-medium text-gray-700 w-2xl"
+            >
+              Payment Mode
+            </label>
+            </div>
+            <div className="w-180 inline">
+            <select id="paymentMode">
+              <option value="ONLINE">Online</option>
+              <option value="COD">Cash on Delivery</option>
+            </select>
+            </div>
+          </div>
+        </div>
+        <div className="p-4">
+          <button className="bg-blue-500 text-white py-2 px-4 rounded-md">
+            Place Order
+          </button>
+        </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Cart;

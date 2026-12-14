@@ -1,13 +1,14 @@
 import axios from 'axios'
-import { Plus, Minus, ShoppingCart } from 'lucide-react'
+import { Plus, Minus, ShoppingCart, TrashIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SERVER_URL } from '../../config/config'
+import { useGlobalContext } from '../context/GlobalContext'
 
 const ProductCard = () => {
     const token = localStorage.getItem("token")
     const [formData, setFormData] = useState([])
-    const [quantities, setQuantities] = useState({})
+    const { cartItems, setCartItems } = useGlobalContext();
 
     const fetchProduct = async () => {
         try {
@@ -35,11 +36,11 @@ const ProductCard = () => {
             })
             console.log(res);
             const cartData = res.data.data;
-            const quantitiesMap = {};
+            const cartItemsMap = {};
             cartData.forEach(item => {
-                quantitiesMap[item.product_id] = item.quantity;
+                cartItemsMap[item.product_id] = item.quantity;
             });
-            setQuantities(quantitiesMap);
+            setCartItems(cartItemsMap);
         } catch (error) {
             console.log(error.response);
         }
@@ -62,11 +63,11 @@ const ProductCard = () => {
                 }
             })
             if (quantity === 0) {
-                const updatedQuantities = { ...quantities };
+                const updatedQuantities = { ...cartItems };
                 delete updatedQuantities[id];
-                setQuantities(updatedQuantities);
+                setCartItems(updatedQuantities);
             } else {
-                setQuantities({ ...quantities, [id]: quantity });
+                setCartItems({ ...cartItems, [id]: quantity });
             }
             console.log(res)
         } catch (error) {
@@ -100,17 +101,30 @@ const ProductCard = () => {
                                             </p>
                                             
                                         </div>
-                                        <div className="flex justify-end gap-3 p-2">
+                                        <div className="flex justify-end gap-3 p-2" style={{ display: cartItems[item._id] > 0 ? 'none' : 'block' }}>
+                                            <button className='bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600' onClick={() => {
+                                                upseartCart(item._id, 1)
+                                            }}>Add to Cart</button>
+                                            
+                                        </div>
+                                        <div className="flex justify-end gap-3 p-2" style={{ display: cartItems[item._id] > 0 ? 'flex' : 'none' }}>
+                                            <TrashIcon size={38} className='bg-red-100 text-red-600 rounded-lg p-1 hover:bg-red-200 inline' onClick={() => {
+                                                upseartCart(item._id, 0)
+                                            }}/>
+                                        </div>
+                                        
+                                        {/* <div className="flex justify-end gap-3 p-2">
+                                            <span className='font-medium'>Quantity : </span>
                                             <div>
                                                 <Plus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
-                                                    upseartCart(item._id, (quantities[item._id] || 0) + 1)
+                                                    upseartCart(item._id, (cartItems[item._id] || 0) + 1)
                                                 }}/>
-                                                <span className='px-2 inline'>{quantities[item._id] || 0}</span>
+                                                <span className='px-2 inline'>{cartItems[item._id] || 0}</span>
                                                 <Minus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
-                                                    upseartCart(item._id, (quantities[item._id] || 0) - 1)
+                                                    upseartCart(item._id, (cartItems[item._id] || 0) - 1)
                                                 }}/>
                                             </div>
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                         )

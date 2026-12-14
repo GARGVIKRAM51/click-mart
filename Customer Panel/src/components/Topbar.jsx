@@ -5,11 +5,12 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState} from "react";
 import axios from "axios";
 import { SERVER_URL } from '../../config/config';
+import { useGlobalContext } from '../context/GlobalContext';
 
 const Topbar = () => {
   const navigate = useNavigate();
   const [displayBox, setDisplayBox] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const { cartItems, setCartItems } = useGlobalContext();
   const token = localStorage.getItem("token");
   const fetchCart = async () => {
           try {
@@ -20,8 +21,11 @@ const Topbar = () => {
               })
               console.log(res);
               const cartData = res.data.data;
-              setCartItems(cartData);
-              console.log(cartItems);
+              const quantitiesMap = {};
+              cartData.forEach((item) => {
+                  quantitiesMap[item.product_id] = item.quantity;
+              });
+              setCartItems(quantitiesMap);
           } catch (error) {
               console.log(error.response);
           }
@@ -46,7 +50,7 @@ const Topbar = () => {
 
     <span className="flex gap-2 items-center cursor-pointer relative" onClick={() => navigate("/cart")}>
       <ShoppingCart size={28} />
-      <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">{cartItems.length}</span>
+      <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">{Object.keys(cartItems).length}</span>
       </span>
          <CircleUserRound
             onClick={() =>

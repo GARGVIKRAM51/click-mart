@@ -3,7 +3,7 @@ import Product from "../models/product.model.js";
 
 export const productsList = async (req, res) => {
     try {
-        const { category, subCategory, priceRange, searchQuery } = req.body;
+        const { ids, category, subCategory, priceRange, searchQuery } = req.body;
         let filter = {status: "Active"};
         if (category) {
             filter.category = category;
@@ -16,6 +16,10 @@ export const productsList = async (req, res) => {
         }
         if (searchQuery) {
             filter.name = { $regex: searchQuery, $options: "i" };
+        }
+
+        if (ids && Array.isArray(ids)) {
+            filter._id = { $in: ids };
         }
 
         const products = await Product.find(filter);
@@ -87,6 +91,180 @@ export const getCart = async (req, res) => {
         res.status(200).json({ data: cartItems });
     } catch (error) {
         console.error("Error fetching cart items:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const removeFromCart = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const productId = req.params.productId;
+
+        // Validate input
+        if (!user_id || !productId) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Remove the item from the cart
+        const deletedItem = await Cart.findOneAndDelete({ user_id: user_id, product_id: productId });
+        if (!deletedItem) {
+            return res.status(404).json({ message: "Item not found in cart" });
+        }
+
+        res.status(200).json({ message: "Item removed from cart successfully" });
+    } catch (error) {
+        console.error("Error removing item from cart:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const addAddress = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const { street, city, state, zipCode, country } = req.body;
+
+        // Validate input
+        if (!user_id || !street || !city || !state || !zipCode || !country) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Create a new address
+        const newAddress = new Address({
+            user_id,
+            street,
+            city,
+            state,
+            zipCode,
+            country
+        });
+
+        await newAddress.save();
+
+        res.status(201).json({ message: "Address added successfully", data: newAddress });
+    } catch (error) {
+        console.error("Error adding address:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+export const getAddress = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const addressId = req.params.addressId;
+
+        // Validate input
+        if (!user_id || !addressId) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Fetch the address
+        const address = await Address.findOne({ _id: addressId, user_id });
+        if (!address) {
+            return res.status(404).json({ message: "Address not found" });
+        }
+
+        res.status(200).json({ data: address });
+    } catch (error) {
+        console.error("Error fetching address:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const updateAddress = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const addressId = req.params.addressId;
+        const { street, city, state, zipCode, country } = req.body;
+
+        // Validate input
+        if (!user_id || !addressId || !street || !city || !state || !zipCode || !country) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Update the address
+        const updatedAddress = await Address.findOneAndUpdate(
+            { _id: addressId, user_id },
+            { street, city, state, zipCode, country },
+            { new: true }
+        );
+
+        if (!updatedAddress) {
+            return res.status(404).json({ message: "Address not found" });
+        }
+
+        res.status(200).json({ message: "Address updated successfully", data: updatedAddress });
+    } catch (error) {
+        console.error("Error updating address:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const deleteAddress = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const addressId = req.params.addressId;
+
+        // Validate input
+        if (!user_id || !addressId) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Delete the address
+        const deletedAddress = await Address.findOneAndDelete({ _id: addressId, user_id });
+        if (!deletedAddress) {
+            return res.status(404).json({ message: "Address not found" });
+        }
+
+        res.status(200).json({ message: "Address deleted successfully" });
+    } catch (error) {
+        console.error("Error deleting address:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const getAddressList = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const addresses = await Address.find({ user_id });
+        res.status(200).json({ data: addresses });
+    } catch (error) {
+        console.error("Error fetching addresses:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export const createOrder = async (req, res) => {
+    try {
+        const user_id = req.user._id;
+        const { items, address_id, total_price, payment_method } = req.body;
+
+        // Validate input
+        if (!user_id || !items || !address_id || !total_price || !payment_method) {
+            return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        // Create a new order
+        const newOrder = new Order({
+            user_id,
+            address_id,
+            total_price,
+            payment_method
+        });
+
+        await newOrder.save();
+
+        // Create ordered items
+        const orderedItems = items.map(item => ({
+            order_id: newOrder._id,
+            product_id: item.product_id,
+            quantity: item.quantity,
+            price: item.price
+        }));
+
+        await OrderedItems.insertMany(orderedItems);
+
+        res.status(201).json({ message: "Order created successfully", data: newOrder });
+    } catch (error) {
+        console.error("Error creating order:", error);
         res.status(500).json({ message: "Internal server error" });
     }
 };
