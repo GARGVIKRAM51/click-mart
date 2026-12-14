@@ -33,17 +33,29 @@ const Topbar = () => {
       useEffect(() => {
           fetchCart()
       }, [token])
+
+  const productSearch = async (e) => {
+    if (e.key === 'Enter') {
+    try{
+      navigate("/products")
+    }catch (error) {
+      console.log(error.response)
+    }
+  }
+  }
       
   return (
     <div>
       <div className="flex justify-between py-2 items-center gap-8">
-        <div className="border-1 w-full rounded-2xl px-4 py-2">
+        <div className="border w-full rounded-2xl px-4 py-2">
           <div className="flex gap-2 ">
             <Search className="text-gray-500" />
             <input
               type="text"
+              name = "searchProduct"
               placeholder="Product Search..."
               className="outline-none"
+              onKeyDown={productSearch}
             />
           </div>
         </div>

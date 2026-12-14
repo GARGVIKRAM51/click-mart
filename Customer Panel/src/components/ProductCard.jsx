@@ -1,7 +1,6 @@
 import axios from 'axios'
-import { Plus, Minus, ShoppingCart, TrashIcon } from 'lucide-react'
+import { TrashIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { SERVER_URL } from '../../config/config'
 import { useGlobalContext } from '../context/GlobalContext'
 
@@ -112,19 +111,6 @@ const ProductCard = () => {
                                                 upseartCart(item._id, 0)
                                             }}/>
                                         </div>
-                                        
-                                        {/* <div className="flex justify-end gap-3 p-2">
-                                            <span className='font-medium'>Quantity : </span>
-                                            <div>
-                                                <Plus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
-                                                    upseartCart(item._id, (cartItems[item._id] || 0) + 1)
-                                                }}/>
-                                                <span className='px-2 inline'>{cartItems[item._id] || 0}</span>
-                                                <Minus size={18} className='bg-blue-100 text-blue-600 rounded-lg p-1 hover:bg-blue-200 inline' onClick={() => {
-                                                    upseartCart(item._id, (cartItems[item._id] || 0) - 1)
-                                                }}/>
-                                            </div>
-                                        </div> */}
                                     </div>
                                 </div>
                         )
