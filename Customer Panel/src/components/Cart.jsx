@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { SERVER_URL } from "../../config/config";
-import { useGlobalContext } from '../context/GlobalContext';
+import { useGlobalContext } from "../context/GlobalContext";
 
 const Cart = () => {
   const token = localStorage.getItem("token");
   const [products, setProducts] = useState([]);
+  const [address, setAddress] = useState([]);
   const { cartItems, setCartItems } = useGlobalContext();
-  console.log("cartItems:", cartItems);
-  // const [quantities, setQuantities] = useState({});
+  const [selectAddress, setSelectAddress] = useState({});
 
   const fetchCart = async () => {
     try {
@@ -42,6 +42,19 @@ const Cart = () => {
         quantity: quantitiesMap[product._id] || 0,
       }));
       setProducts(products);
+
+      // fetch user Address
+      const resAddress = await axios.get(
+        `${SERVER_URL}/customer/get-address-list`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      if (resAddress.data.data.length > 0) {
+        setAddress(resAddress.data.data);
+      }
     } catch (error) {
       console.log(error.response);
     }
@@ -78,6 +91,17 @@ const Cart = () => {
     } catch (error) {
       console.log(error.response);
     }
+  };
+
+  const handleAddressChange = (e) => {
+    const { name, value } = e.target;
+    setSelectAddress((prev) => {
+      const { _id, ...rest } = prev; // Removes _id when any field is edited
+      return {
+        ...rest,
+        [name]: value,
+      };
+    });
   };
 
   return (
@@ -146,98 +170,119 @@ const Cart = () => {
               </p>
             </div>
           </div>
+
+          <div className="pt-4">
+            <div className="p-2">Payment</div>
+            <div className="p-4">
+              <div className="w-20 inline-block">
+                <label className="text-sm font-medium text-gray-700 w-2xl">
+                  Payment Mode
+                </label>
+              </div>
+              <div className="w-180 inline">
+                <select id="paymentMode">
+                  <option value="ONLINE">Online</option>
+                  <option value="COD">Cash on Delivery</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
         <div name="address" className="p-6">
           <div className="p-2">Address</div>
           <div className="p-4">
             <div className="w-20 inline-block">
-            <label
-              className="text-sm font-medium text-gray-700 w-2xl"
-            >
-              Street
-            </label>
+              <label className="text-sm font-medium text-gray-700 w-2xl">
+                Street
+              </label>
             </div>
             <div className="w-180 inline">
-            <input
-              type="text"
-              name="street"
-              className="w-150 border-2 rounded-2xl"
-            />
+              <input
+                type="text"
+                name="street"
+                value={selectAddress.street ?? ""}
+                className="w-150 border-2 rounded-2xl p-1"
+                onChange={handleAddressChange}
+              />
             </div>
           </div>
           <div className="p-4">
             <div className="w-20 inline-block">
-            <label
-              className="text-sm font-medium text-gray-700 w-2xl"
-            >
-              City
-            </label>
+              <label className="text-sm font-medium text-gray-700 w-2xl">
+                City
+              </label>
             </div>
             <div className="w-180 inline">
-            <input
-              type="text"
-              name="city"
-              className="w-150 border-2 rounded-2xl"
-            />
+              <input
+                type="text"
+                name="city"
+                value={selectAddress.city ?? ""}
+                className="w-150 border-2 rounded-2xl p-1"
+                onChange={handleAddressChange}
+              />
             </div>
           </div>
           <div className="p-4">
             <div className="w-20 inline-block">
-            <label
-              className="text-sm font-medium text-gray-700 w-2xl"
-            >
-              State
-            </label>
+              <label className="text-sm font-medium text-gray-700 w-2xl">
+                State
+              </label>
             </div>
             <div className="w-180 inline">
-            <input
-              type="text"
-              name="state"
-              className="w-150 border-2 rounded-2xl"
-            />
+              <input
+                type="text"
+                name="state"
+                value={selectAddress.state ?? ""}
+                className="w-150 border-2 rounded-2xl p-1"
+                onChange={handleAddressChange}
+              />
             </div>
           </div>
           <div className="p-4">
             <div className="w-20 inline-block">
-            <label
-              className="text-sm font-medium text-gray-700 w-2xl"
-            >
-              Zip Code
-            </label>
+              <label className="text-sm font-medium text-gray-700 w-2xl">
+                Zip Code
+              </label>
             </div>
             <div className="w-180 inline">
-            <input
-              type="text"
-              name="zipCode"
-              className="w-150 border-2 rounded-2xl"
-            />
+              <input
+                type="text"
+                name="zipCode"
+                value={selectAddress.zipCode ?? ""}
+                className="w-150 border-2 rounded-2xl p-1"
+                onChange={handleAddressChange}
+              />
             </div>
           </div>
 
           <div className="pt-4">
-          <div className="p-2">Payment</div>
-          <div className="p-4">
-            <div className="w-20 inline-block">
-            <label
-              className="text-sm font-medium text-gray-700 w-2xl"
-            >
-              Payment Mode
-            </label>
-            </div>
-            <div className="w-180 inline">
-            <select id="paymentMode">
-              <option value="ONLINE">Online</option>
-              <option value="COD">Cash on Delivery</option>
-            </select>
+            <div className="p-2">Existing Address</div>
+            <div className="p-4 grid grid-cols-8 gap-6">
+              {address.map((adrs) => {
+                return (
+                  <>
+                    <input
+                      className="w-10 col-span-1"
+                      type="radio"
+                      name="selectedAddress"
+                      id={adrs._id}
+                      checked={selectAddress._id === adrs._id}
+                      onChange={() => setSelectAddress(adrs)}
+                    />
+                    <div className="col-span-5">
+                      {adrs.street}, {adrs.city}, {adrs.state}, {adrs.zipCode}
+                    </div>
+                  </>
+                );
+              })}
             </div>
           </div>
         </div>
-        <div className="p-4">
-          <button className="bg-blue-500 text-white py-2 px-4 rounded-md">
-            Place Order
-          </button>
-        </div>
-        </div>
+      </div>
+      <div className="p-4">
+        <button className="bg-blue-500 text-white py-2 px-4 rounded-md">
+          Place Order
+        </button>
       </div>
     </div>
   );
