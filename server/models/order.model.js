@@ -5,7 +5,7 @@ const orderSchema = new mongoose.Schema({
         ref: "user",
         required: true
     },
-    address: {
+    address_id: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "address",
         required: true

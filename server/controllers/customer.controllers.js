@@ -1,6 +1,8 @@
 import Cart from "../models/cart.model.js";
 import Product from "../models/product.model.js";
 import Address from "../models/address.model.js";
+import Order from "../models/order.model.js";
+import OrderedItems from "../models/orderedItems.model.js";
 
 export const productsList = async (req, res) => {
     try {
@@ -125,7 +127,7 @@ export const addAddress = async (req, res) => {
         const { street, city, state, zipCode, country } = req.body;
 
         // Validate input
-        if (!user_id || !street || !city || !state || !zipCode || !country) {
+        if (!user_id || !street || !city || !state || !zipCode) {
             return res.status(400).json({ message: "Missing required fields" });
         }
 
@@ -135,8 +137,7 @@ export const addAddress = async (req, res) => {
             street,
             city,
             state,
-            zipCode,
-            country
+            zipCode
         });
 
         await newAddress.save();
@@ -262,6 +263,9 @@ export const createOrder = async (req, res) => {
         }));
 
         await OrderedItems.insertMany(orderedItems);
+
+        // 2. Remove all cart entries for this user in MongoDB
+        await Cart.deleteMany({ user_id: user_id });
 
         res.status(201).json({ message: "Order created successfully", data: newOrder });
     } catch (error) {

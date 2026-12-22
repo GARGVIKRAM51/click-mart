@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { SERVER_URL } from "../../config/config";
 import { useGlobalContext } from "../context/GlobalContext";
+import { useNavigate } from "react-router-dom";
 
 const Cart = () => {
   const token = localStorage.getItem("token");
@@ -9,6 +10,7 @@ const Cart = () => {
   const [address, setAddress] = useState([]);
   const { cartItems, setCartItems } = useGlobalContext();
   const [selectAddress, setSelectAddress] = useState({});
+  const navigate = useNavigate();
 
   const fetchCart = async () => {
     try {
@@ -102,6 +104,92 @@ const Cart = () => {
         [name]: value,
       };
     });
+  };
+
+  const handlePlaceOrder = async () => {
+    // 1. Check object keys instead of .length
+    if (Object.keys(selectAddress).length === 0 || !selectAddress.street) {
+      alert("Please enter or select a valid address");
+      return;
+    }
+
+    if (Object.keys(cartItems).length === 0) {
+      alert("Must add at least one item to cart");
+      return; // Stop execution if cart is empty
+    }
+
+    let finalAddressId = selectAddress._id;
+
+    // 2. Save new address and capture its new _id
+    if (!finalAddressId) {
+      try {
+        const data = {
+          street: selectAddress.street,
+          city: selectAddress.city,
+          state: selectAddress.state,
+          zipCode: selectAddress.zipCode,
+        };
+
+        const resAddress = await axios.post(
+          `${SERVER_URL}/customer/add-address`,
+          data,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        // Adjust this path depending on whether your API returns the new object or the updated array
+        const savedData = resAddress.data.data;
+        if (Array.isArray(savedData) && savedData.length > 0) {
+          setAddress(savedData);
+          finalAddressId = savedData[savedData.length - 1]._id;
+        } else if (savedData?._id) {
+          finalAddressId = savedData._id;
+        }
+      } catch (error) {
+        console.log("Address save error:", error.response);
+        return; // Stop order if address creation failed
+      }
+    }
+
+    // 3. Convert cartItems object into the required array format
+    try {
+      const items = Object.entries(cartItems).map(([id, unit]) => {
+        const pro = products.find((p) => p._id === id);
+        return {
+          product_id: id,
+          quantity: unit,
+          price: pro ? pro.price : 0,
+        };
+      });
+
+      const orderData = {
+        items: items,
+        address_id: finalAddressId,
+        total_price: products.reduce(
+          (total, product) =>
+            total + product.price * (cartItems[product._id] || 0),
+          0,
+        ),
+        payment_method: "cod",
+      };
+
+      const res = await axios.post(
+        `${SERVER_URL}/customer/create-order`,
+        orderData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      navigate("/products");
+      alert(res.data.message);
+    } catch (error) {
+      console.log("Order error:", error.response);
+    }
   };
 
   return (
@@ -269,7 +357,7 @@ const Cart = () => {
                       checked={selectAddress._id === adrs._id}
                       onChange={() => setSelectAddress(adrs)}
                     />
-                    <div className="col-span-5">
+                    <div className="col-span-7">
                       {adrs.street}, {adrs.city}, {adrs.state}, {adrs.zipCode}
                     </div>
                   </>
@@ -280,7 +368,10 @@ const Cart = () => {
         </div>
       </div>
       <div className="p-4">
-        <button className="bg-blue-500 text-white py-2 px-4 rounded-md">
+        <button
+          className="bg-blue-500 text-white py-2 px-4 rounded-md"
+          onClick={handlePlaceOrder}
+        >
           Place Order
         </button>
       </div>
