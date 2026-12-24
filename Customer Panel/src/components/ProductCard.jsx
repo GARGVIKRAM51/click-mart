@@ -24,7 +24,7 @@ const ProductCard = () => {
     }
     useEffect(() => {
         fetchProduct()
-    }, [token])
+    }, [])
     
     const fetchCart = async () => {
         try {
@@ -46,7 +46,7 @@ const ProductCard = () => {
     }
     useEffect(() => {
         fetchCart()
-    }, [token])
+    }, [])
 
     const upseartCart = async (id, quantity) => {
         console.log(id, quantity)

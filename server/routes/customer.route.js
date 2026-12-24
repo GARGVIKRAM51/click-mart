@@ -1,6 +1,6 @@
 import express from "express";
 import verifyToken from "../middleware/verify.middleware.js";
-import { productsList, getProductDetails, upsertCart, getCart, removeFromCart, addAddress, getAddress, updateAddress, deleteAddress, getAddressList, createOrder} from "../controllers/customer.controllers.js";
+import { productsList, getProductDetails, upsertCart, getCart, removeFromCart, addAddress, getAddress, updateAddress, deleteAddress, getAddressList, createOrder, getOrders} from "../controllers/customer.controllers.js";
 
 const router = express.Router();
 
@@ -15,5 +15,6 @@ router.post("/update-address/:addressId", verifyToken, updateAddress);
 router.delete("/delete-address/:addressId", verifyToken, deleteAddress);
 router.get("/get-address-list", verifyToken, getAddressList);
 router.post("/create-order", verifyToken, createOrder);
+router.get("/get-orders",verifyToken, getOrders)
 
 export default router;

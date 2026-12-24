@@ -78,6 +78,7 @@ const Topbar = () => {
         <Link to="/profile" className="flex gap-2 items-center">
           <div>Profile</div>
         </Link>
+        <div onClick={() => navigate("/orders")}>My Orders</div>
         <div
           onClick={() => {
             localStorage.removeItem("token");

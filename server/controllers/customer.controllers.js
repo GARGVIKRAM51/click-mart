@@ -273,3 +273,36 @@ export const createOrder = async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 };
+
+
+export const getOrders = async (req, res) => {
+  try {
+    const user_id = req.user._id; // From your auth middleware
+
+   // 1. Fetch orders for the user and populate the linked address
+        const orders = await Order.find({ user_id: user_id })
+            .populate("address_id")
+            .sort({ createdAt: -1 })
+            .lean(); // Converts Mongoose documents to plain JS objects so you can attach items
+
+        // 2. Fetch ordered items for each order and populate product details
+        const ordersWithItems = await Promise.all(
+            orders.map(async (order) => {
+                const items = await OrderedItems.find({ order_id: order._id })
+                    .populate("product_id", "PName price image_url"); // Select needed product fields
+
+                return {
+                    ...order,
+                    items,
+                };
+            })
+        );
+
+    res.status(200).json({
+      success: true,
+      data: ordersWithItems,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

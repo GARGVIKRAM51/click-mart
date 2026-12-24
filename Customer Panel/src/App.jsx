@@ -7,6 +7,7 @@ import Products from './pages/Products'
 import Profile from './pages/Profile'
 import Cart from './components/Cart'
 import { Toaster } from "react-hot-toast"
+import Orders from "./pages/Orders"
 
 const router = createBrowserRouter([
   {
@@ -28,7 +29,8 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <Dashboard /> },
       { path: "products", element: <Products /> },
       { path: "profile", element: <Profile/> },
-      { path: "cart", element: <Cart/> }
+      { path: "cart", element: <Cart/> },
+      { path: "orders", element: <Orders/> }
     ]
   },
   {
